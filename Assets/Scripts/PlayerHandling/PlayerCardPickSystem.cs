@@ -1,20 +1,35 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(CPUCardHandling))]
 public class PlayerCardPickSystem : MonoBehaviour
 {
     [SerializeField] private GameObject cursor;
+    [SerializeField] private int cursorSortingOrder = 1000;
     private List<GameObject> _cards;
 
     private GameObject _selectedCard;
     private int _currentLocation;
     private bool _canChooseCard;
 
-    public void SetCards(List<GameObject> cards)
+    private void Awake()
     {
-        _currentLocation = 0;
+        if (cursor == null) return;
+
+        if (!cursor.TryGetComponent(out Canvas cursorCanvas))
+        {
+            cursorCanvas = cursor.AddComponent<Canvas>();
+        }
+
+        cursorCanvas.overrideSorting = true;
+        cursorCanvas.sortingOrder = cursorSortingOrder;
+    }
+
+    public void SetCards(List<GameObject> cards, GameObject startCard = null)
+    {
+        _currentLocation = startCard != null ? Mathf.Max(0, cards.IndexOf(startCard)) : 0;
         _cards = cards;
         _canChooseCard = true;
         cursor?.SetActive(true);
@@ -44,9 +59,15 @@ public class PlayerCardPickSystem : MonoBehaviour
     public void ResetCards(List<GameObject> cards)
     {
         _cards = cards;
-        _currentLocation = cards.IndexOf(_selectedCard);
+        if (cards.Count == 0) return;
 
-        HandleCardSelectionMovement(false);
+        int index = cards.IndexOf(_selectedCard);
+        bool selectedCardWasTaken = index < 0;
+
+        if (!selectedCardWasTaken) _currentLocation = index;
+        else if (_currentLocation >= cards.Count) _currentLocation = cards.Count - 1;
+
+        HandleCardSelectionMovement(selectedCardWasTaken);
     }
 
     private void HandleCPU(PlayerOrCPUChecker playerOrCPUChecker)
@@ -102,6 +123,26 @@ public class PlayerCardPickSystem : MonoBehaviour
         
     }
 
+    public void GoBack(InputAction.CallbackContext context)
+    {
+        if (!context.performed || !_canChooseCard) return;
+        if (TryGetComponent(out PlayerOrCPUChecker playerOrCPUChecker) && playerOrCPUChecker.PlayerOrCPU() == PlayerOrCPU.CPU) return;
+
+        if (ShopHandler.Instance && ShopHandler.Instance.IsOpen)
+        {
+            HandleDehover();
+            DisableCardPicking();
+            ShopHandler.Instance.CancelShop();
+            return;
+        }
+
+        if (!TryGetComponent(out PlayerTurnHandling playerTurnHandling) || !playerTurnHandling.CanGoBack()) return;
+
+        HandleDehover();
+        DisableCardPicking();
+        playerTurnHandling.GoBackToOptions();
+    }
+
     public void SelectCard()
     {
         if (_selectedCard.TryGetComponent(out ICardHandler cardHandler))
@@ -117,7 +158,8 @@ public class PlayerCardPickSystem : MonoBehaviour
 
 
         _selectedCard = _cards[_currentLocation];
-        cursor.transform.position = ReturnCursorPosition();
+        RebuildCardLayout();
+        UpdateCursorPosition();
 
         if (onHover && _selectedCard.TryGetComponent(out ICardHandler cardHandler))
         {
@@ -137,6 +179,26 @@ public class PlayerCardPickSystem : MonoBehaviour
         {
             _currentLocation = 0;
         }
+    }
+
+    private void LateUpdate()
+    {
+        if (_canChooseCard) UpdateCursorPosition();
+    }
+
+    private void RebuildCardLayout()
+    {
+        if (_selectedCard.transform.parent is RectTransform parent)
+        {
+            Canvas.ForceUpdateCanvases();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(parent);
+        }
+    }
+
+    private void UpdateCursorPosition()
+    {
+        if (cursor == null || _selectedCard == null) return;
+        cursor.transform.position = ReturnCursorPosition();
     }
 
     private Vector3 ReturnCursorPosition()

@@ -121,4 +121,9 @@ public class GridHandler : MonoBehaviour
         Vector3 position = new Vector3(tile.position.x, tile.position.y + 0.2f, tile.position.z);
         return position;
     }
+
+    public virtual void OnStay()
+    {
+
+    }
 }

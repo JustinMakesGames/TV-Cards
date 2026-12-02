@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -21,11 +22,25 @@ public class GameManager : MonoBehaviour
     [SerializeField] private int[] coinsPerPlacement = { 10, 5, 2, 0 };
     [SerializeField] private float fadeDuration = SceneFader.DefaultDuration;
 
+    [Header("Turns")]
+    [Tooltip("How many turns are played. A turn ends once every player has had a go and the minigame is played.")]
+    [Min(1)]
+    [SerializeField] private int maxTurns = 10;
+    [Tooltip("Name of the DialogueHolder entry that asks if the players want to play again.")]
+    [SerializeField] private string playAgainDialogue = "PlayAgain";
+
     [Header("Collectibles")]
     [Tooltip("Tops up coins and hearts on the board after every minigame. Found automatically if left empty.")]
     [SerializeField] private SpawnRandomCollectiblesOnGrid collectibleSpawner;
 
     private int _currentPlayer = -1;
+    private int _currentTurn = 1;
+    private bool _gameOver;
+    private bool _restarting;
+    private string _mainSceneName;
+
+    public int CurrentTurn => _currentTurn;
+    public int MaxTurns => maxTurns;
 
     private void Awake()
     {
@@ -38,6 +53,7 @@ public class GameManager : MonoBehaviour
     }
     private void Start()
     {
+        _mainSceneName = SceneManager.GetActiveScene().name;
         startEvent?.Invoke(true);
     }
 
@@ -127,18 +143,100 @@ public class GameManager : MonoBehaviour
 
     public IEnumerator StartPlayerTurn()
     {
-        if (_currentPlayer >= players.Count - 1 && minigameScenes.Length > 0)
+        if (_gameOver) yield break;
+
+        bool roundFinished = _currentPlayer >= players.Count - 1;
+        bool newTurnStarts = _currentPlayer < 0 || roundFinished;
+
+        if (roundFinished)
         {
-            yield return PlayMinigame();
+            if (minigameScenes.Length > 0) yield return PlayMinigame();
+
+            if (_currentTurn >= maxTurns)
+            {
+                yield return EndGame();
+                yield break;
+            }
+
+            _currentTurn++;
         }
-        _currentPlayer = (_currentPlayer >= players.Count - 1) ? 0 : _currentPlayer + 1;
+
+        _currentPlayer = roundFinished ? 0 : _currentPlayer + 1;
         cameraEvent?.Invoke(CameraKind.GridCamera);
+
+        if (newTurnStarts) yield return AnnounceTurn();
+
         yield return new WaitForSeconds(2);
-        
+
         if (players[_currentPlayer].TryGetComponent(out PlayerTurnHandling playerTurnHandling))
         {
             playerTurnHandling.StartPlayerTurn();
         }
+    }
+
+    private IEnumerator AnnounceTurn()
+    {
+        string message = _currentTurn >= maxTurns
+            ? $"Final turn! Turn {_currentTurn} of {maxTurns}."
+            : $"Turn {_currentTurn} of {maxTurns}!";
+
+        yield return DialogueSystem.Instance.HandleSingularDialogue(message);
+    }
+
+    private IEnumerator EndGame()
+    {
+        _gameOver = true;
+        cameraEvent?.Invoke(CameraKind.GridCamera);
+
+        yield return new WaitForSeconds(1);
+        yield return DialogueSystem.Instance.HandleSingularDialogue("That was the last turn. The game is over!");
+
+        List<PlayerData> ranking = players
+            .Select(player => player.GetComponent<PlayerData>())
+            .Where(playerData => playerData != null)
+            .OrderByDescending(playerData => playerData.HeartPoints)
+            .ToList();
+
+        if (ranking.Count > 0)
+        {
+            int mostHearts = ranking[0].HeartPoints;
+            List<string> winners = ranking
+                .Where(playerData => playerData.HeartPoints == mostHearts)
+                .Select(playerData => playerData.playerName)
+                .ToList();
+
+            string message = winners.Count == 1
+                ? $"{winners[0]} wins with {mostHearts} hearts!"
+                : $"It's a tie! {string.Join(" & ", winners)} win with {mostHearts} hearts!";
+
+            yield return DialogueSystem.Instance.HandleSingularDialogue(message);
+        }
+
+        if (DialogueHolder.Instance == null || DialogueHolder.Instance.ReturnDialogueBox(playAgainDialogue) == null)
+        {
+            Debug.LogWarning($"No dialogue entry named {playAgainDialogue} found on the DialogueHolder, so the play again question can't be shown.");
+            yield break;
+        }
+
+        yield return DialogueSystem.Instance.HandleDialogue(playAgainDialogue);
+    }
+
+    public void PlayAgain()
+    {
+        if (_restarting) return;
+        _restarting = true;
+
+        string sceneName = string.IsNullOrEmpty(_mainSceneName) ? SceneManager.GetActiveScene().name : _mainSceneName;
+        SceneFader.RestartGame(sceneName, fadeDuration);
+    }
+
+    public void QuitGame()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     private IEnumerator PlayMinigame()
@@ -244,4 +342,6 @@ public class GameManager : MonoBehaviour
             yield return DialogueSystem.Instance.HandleSingularDialogue($"{result.playerName} finished {placementName} and gets {coins} coins!");
         }
     }
+
+
 }

@@ -851,6 +851,22 @@ MonoBehaviour:
       m_Calls: []
     m_ActionId: 9caa3d8a-6b2f-4e8e-8bad-6ede561bd9be
     m_ActionName: UI/TrackedDeviceOrientation
+  - m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 2400012053457909361}
+        m_TargetAssemblyTypeName: PlayerCardPickSystem, Assembly-CSharp
+        m_MethodName: GoBack
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+    m_ActionId: 58590bd7-2e9c-499a-bb85-7f9fe9522af9
+    m_ActionName: Player/Back
   m_NeverAutoSwitchControlSchemes: 0
   m_DefaultControlScheme: 
   m_DefaultActionMap: Player
@@ -913,6 +929,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCardPickSystem
   cursor: {fileID: 393645983085304774}
+  cursorSortingOrder: 1000
 --- !u!114 &9114930642403566242
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1672,7 +1689,7 @@ PrefabInstance:
     - target: {fileID: 2354778577255381058, guid: e60ff68aa83545f4688f2dca3e7f9df3, type: 3}
       propertyPath: cardFolder
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 8816567748064106372}
     - target: {fileID: 3842484551246068955, guid: e60ff68aa83545f4688f2dca3e7f9df3, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5

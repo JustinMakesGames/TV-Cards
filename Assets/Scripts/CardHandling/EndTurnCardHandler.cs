@@ -10,6 +10,17 @@ public class EndTurnCardHandler : BasicCardHandler, ICardHandler
         transform.parent.gameObject.SetActive(false);
 
         movementCardEvent?.Invoke(player);
-        GameManager.Instance.StartCoroutine(GameManager.Instance.StartPlayerTurn());
+
+        if (player.TryGetComponent(out PlayerData playerData))
+        {
+            GameObject[,] grid = GridHandler.Instance.ReturnGrid();
+
+            Vector2Int position = playerData.ReturnPlayerPosition();
+
+            if (grid[position.x, position.y].TryGetComponent(out GridTile tile))
+            {
+                tile.OnStay();
+            }
+        }
     }
 }

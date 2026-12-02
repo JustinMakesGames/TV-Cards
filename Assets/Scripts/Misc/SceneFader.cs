@@ -44,6 +44,14 @@ public class SceneFader : MonoBehaviour
         fader.StartCoroutine(fader.LoadSceneRoutine(sceneName, duration));
     }
 
+    public static void RestartGame(string sceneName, float duration = DefaultDuration)
+    {
+        if (IsFading) return;
+
+        SceneFader fader = GetInstance();
+        fader.StartCoroutine(fader.RestartGameRoutine(sceneName, duration));
+    }
+
     public static bool IsFader(GameObject other)
     {
         return _instance && _instance.gameObject == other;
@@ -87,6 +95,20 @@ public class SceneFader : MonoBehaviour
     private IEnumerator LoadSceneRoutine(string sceneName, float duration)
     {
         yield return FadeToBlack(duration);
+        yield return SceneManager.LoadSceneAsync(sceneName);
+        yield return FadeFromBlack(duration);
+    }
+
+    private IEnumerator RestartGameRoutine(string sceneName, float duration)
+    {
+        yield return FadeToBlack(duration);
+
+        foreach (GameObject rootObject in gameObject.scene.GetRootGameObjects())
+        {
+            if (rootObject != gameObject) Destroy(rootObject);
+        }
+
+        yield return null;
         yield return SceneManager.LoadSceneAsync(sceneName);
         yield return FadeFromBlack(duration);
     }

@@ -40,6 +40,14 @@ public class CPUCardHandling : MonoBehaviour
             return;
         }
 
+        if (ContainsCard<ShopCardHandler>(cards))
+        {
+            GameObject shopChoice = ChooseShopCard(cards);
+            if (shopChoice != null) StartCoroutine(PickCard(shopChoice));
+            else if (ShopHandler.Instance) ShopHandler.Instance.CancelShop();
+            return;
+        }
+
         if (cardPickingType == CardPickingType.Random)
         {
             StartCoroutine(CalculateRandomCardPicking());
@@ -59,10 +67,26 @@ public class CPUCardHandling : MonoBehaviour
 
     private GameObject ChooseCard(List<GameObject> cards)
     {
+        if (ContainsCard<ShopCardHandler>(cards)) return ChooseShopCard(cards);
         if (ContainsCard<MovementCardHandling>(cards)) return ChooseMovementCard(cards);
         if (ContainsCard<AttackCardHandler>(cards)) return ChooseAttackCard(cards);
 
         return ChooseOption(cards);
+    }
+
+    // CPU buys a random card it can afford, otherwise it presses cancel.
+    private GameObject ChooseShopCard(List<GameObject> cards)
+    {
+        List<GameObject> affordable = new List<GameObject>();
+        GameObject cancel = null;
+
+        foreach (GameObject card in cards)
+        {
+            if (card.TryGetComponent(out ShopCardHandler shopCard) && shopCard.ReturnPrice() <= _playerData.Coins) affordable.Add(card);
+            else if (card.TryGetComponent(out ShopCancelCardHandler _)) cancel = card;
+        }
+
+        return affordable.Count > 0 ? affordable[Random.Range(0, affordable.Count)] : cancel;
     }
 
     private GameObject ChooseOption(List<GameObject> cards)

@@ -19,6 +19,11 @@ public class OptionsCardHandler : BasicCardHandler, ICardHandler
         cardFolder.gameObject?.SetActive(true);
         List<GameObject> cards = ListOfChildren.ReturnListOfChildren(cardFolder);
 
+        if (player.TryGetComponent(out PlayerTurnHandling playerTurnHandling))
+        {
+            playerTurnHandling.OpenCardFolder(cardFolder);
+        }
+
         if (player.TryGetComponent(out PlayerCardPickSystem cardPickSystem))
         {
             cardPickSystem.SetCards(cards);

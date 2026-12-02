@@ -49,5 +49,9 @@ public class GridTile : MonoBehaviour
         return _player;
     }
 
+    public virtual void OnStay()
+    {
+        StartCoroutine(GameManager.Instance.StartPlayerTurn());
+    }
     
 }

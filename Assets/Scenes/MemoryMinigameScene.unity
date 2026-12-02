@@ -1697,6 +1697,13 @@ MonoBehaviour:
   shuffleSpeed: 800
   shuffleDuration: 5
   returnSpeed: 1200
+  pointsPerPlace: 05000000030000000200000001000000
+  roundAmount: 3
+  revealTime: 3
+  timeBetweenRounds: 1.5
+  resultsShowTime: 3
+  roundText: {fileID: 0}
+  announcementText: {fileID: 0}
 --- !u!114 &1504209540
 MonoBehaviour:
   m_ObjectHideFlags: 0

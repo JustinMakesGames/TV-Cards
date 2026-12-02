@@ -5,6 +5,8 @@ public class PlayerTurnHandling : MonoBehaviour
 {
     [SerializeField] private Transform optionsFolder;
 
+    private Transform _openCardFolder;
+
     public void StartPlayerTurn()
     {
         foreach (GameObject option in ListOfChildren.ReturnListOfChildren(optionsFolder))
@@ -17,22 +19,54 @@ public class PlayerTurnHandling : MonoBehaviour
 
     public void PlayerChooseCard()
     {
+        PlayerChooseCard(null);
+    }
+
+    private void PlayerChooseCard(GameObject startOption)
+    {
         if (TryGetComponent(out PlayerCardPickSystem cardPickSystem))
         {
             optionsFolder.gameObject.SetActive(true);
-            cardPickSystem.SetCards(ReturnAvailableOptions());
+            cardPickSystem.SetCards(ReturnAvailableOptions(), startOption);
         }
     }
 
-    public void RestoreOption(GameObject cardFolder)
+    public void OpenCardFolder(Transform cardFolder)
     {
+        _openCardFolder = cardFolder;
+    }
+
+    public bool CanGoBack()
+    {
+        return _openCardFolder != null && _openCardFolder.gameObject.activeInHierarchy;
+    }
+
+    public void GoBackToOptions()
+    {
+        if (!CanGoBack()) return;
+
+        GameObject cardFolder = _openCardFolder.gameObject;
+        _openCardFolder = null;
+
+        cardFolder.SetActive(false);
+        GameObject option = RestoreOption(cardFolder);
+        PlayerChooseCard(option);
+    }
+
+    public GameObject RestoreOption(GameObject cardFolder)
+    {
+        GameObject restoredOption = null;
+
         foreach (GameObject option in ListOfChildren.ReturnListOfChildren(optionsFolder))
         {
             if (option.TryGetComponent(out OptionsCardHandler optionsCard) && optionsCard.ReturnCardFolder() == cardFolder.transform)
             {
                 option.SetActive(true);
+                restoredOption = option;
             }
         }
+
+        return restoredOption;
     }
 
     private List<GameObject> ReturnAvailableOptions()
