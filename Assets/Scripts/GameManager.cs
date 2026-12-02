@@ -141,6 +141,14 @@ public class GameManager : MonoBehaviour
 
     }
 
+    // Call this to hand the turn to the next player. The coroutine always runs on the GameManager,
+    // because the board (tiles, shop UI) gets hidden or replaced during the turn change, and Unity
+    // stops coroutines on objects that get disabled or destroyed.
+    public void NextTurn()
+    {
+        StartCoroutine(StartPlayerTurn());
+    }
+
     public IEnumerator StartPlayerTurn()
     {
         if (_gameOver) yield break;
@@ -164,7 +172,11 @@ public class GameManager : MonoBehaviour
         _currentPlayer = roundFinished ? 0 : _currentPlayer + 1;
         cameraEvent?.Invoke(CameraKind.GridCamera);
 
-        if (newTurnStarts) yield return AnnounceTurn();
+        if (newTurnStarts)
+        {
+            if (GridHandler.Instance) GridHandler.Instance.RandomizeShopTiles();
+            yield return AnnounceTurn();
+        }
 
         yield return new WaitForSeconds(2);
 

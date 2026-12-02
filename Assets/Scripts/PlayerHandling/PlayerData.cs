@@ -29,7 +29,9 @@ public class PlayerData : MonoBehaviour
     private void Awake()
     {
         playerName = transform.name;
-        DontDestroyOnLoad(gameObject);
+        // DontDestroyOnLoad only works on root objects. Players that live under a parent
+        // (like "Players") stay in their own scene, so only call it for root players.
+        if (transform.parent == null) DontDestroyOnLoad(gameObject);
     }
     public void ChangeCoinAmount(int coinNumber)
     {

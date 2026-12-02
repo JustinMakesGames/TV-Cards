@@ -1019,7 +1019,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4284045823
   m_fontColor: {r: 1, g: 0.35, b: 0.35, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1032,7 +1032,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -3118,6 +3118,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShopHandler
   possibleShopCards:
   - {fileID: 3544121403237413989, guid: 7c2bcf73438a5624481127468c2ca0f2, type: 3}
+  - {fileID: 606516755605778251, guid: 36deab44bfc5da640924133d5fe67ba8, type: 3}
+  - {fileID: 5225299449083453977, guid: 2fd4c335cbad082408f93ff5f2fb17b7, type: 3}
+  - {fileID: 7206028896726307603, guid: 4393add6cd753f447aba6aca8affb948, type: 3}
+  - {fileID: 3657234183830537744, guid: a55f5de8a01300445aafcbdd23d9dd7b, type: 3}
+  - {fileID: 6412381386031953110, guid: 53fcecc4baf6b6b4bb3d876edb55d10d, type: 3}
+  - {fileID: 9068851673094950889, guid: 97ae9daa3acc0c44aa3d5c5a7476e1c9, type: 3}
+  - {fileID: 7783549641717441410, guid: 2d639ddc8365a2f4f86fc3cfdd745d85, type: 3}
   amountOfCardsInShop: 3
   shopPanel: {fileID: 2127453125}
   shopCardFolder: {fileID: 303839080}
@@ -3204,7 +3211,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -4198,6 +4205,10 @@ MonoBehaviour:
   spacing: 1
   lineMaterial: {fileID: 2100000, guid: 5bca25f82c8107b42a6d33f5d50d0edf, type: 2}
   lineWidth: 0.05
+  lineColor: {r: 0, g: 0, b: 0, a: 1}
+  lineHeightOffset: 0.01
+  shopTile: {fileID: 6329064344028985233, guid: e78bbc92c1d56c443a51ea107e6b564c, type: 3}
+  shopTileAmount: 3
 --- !u!4 &1538178559
 Transform:
   m_ObjectHideFlags: 0

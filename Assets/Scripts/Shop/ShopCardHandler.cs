@@ -13,6 +13,8 @@ public class ShopCardHandler : BasicCardHandler, ICardHandler
 {
     [SerializeField] private int price;
     [SerializeField] private TMP_Text priceText;
+    [Tooltip("Optional. Gets filled in automatically with what the card gives (e.g. 'Move 8').")]
+    [SerializeField] private TMP_Text descriptionText;
 
     [Header("What the player gets")]
     [SerializeField] private ShopCardType cardType;
@@ -24,7 +26,21 @@ public class ShopCardHandler : BasicCardHandler, ICardHandler
 
     private void Awake()
     {
-        if (priceText) priceText.text = price.ToString();
+        if (priceText) priceText.text = $"{price} coins";
+        if (descriptionText) descriptionText.text = ReturnDescription();
+    }
+
+    public string ReturnDescription()
+    {
+        switch (cardType)
+        {
+            case ShopCardType.Movement:
+                return $"Move\n<size=150%>{movement}</size>";
+            case ShopCardType.Attack:
+                return $"Range {range}\nDamage {damage}";
+            default:
+                return cardToGive ? cardToGive.name : "";
+        }
     }
 
     public int ReturnPrice()

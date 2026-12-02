@@ -135,7 +135,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6523455834530864605}
   - component: {fileID: 3482118960125418906}
-  - component: {fileID: 4143537356068547245}
+  - component: {fileID: 4583499118224305373}
   m_Layer: 0
   m_Name: ShopTile
   m_TagString: Untagged
@@ -168,7 +168,7 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6329064344028985233}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &4143537356068547245
+--- !u!114 &4583499118224305373
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -177,9 +177,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 6329064344028985233}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fbfb7b62500b78e4ba6d447851b9815e, type: 3}
+  m_Script: {fileID: 11500000, guid: 1b5cb901d783bed408cfe845ef7e1218, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GridTile
+  m_EditorClassIdentifier: Assembly-CSharp::ShopGridHandler
 --- !u!1 &8345079865680985496
 GameObject:
   m_ObjectHideFlags: 0

@@ -33,10 +33,21 @@ public class MemoryGameManager : MonoBehaviour, IMinigameStart
     [SerializeField] private FruitObject chosenFruitObject;
     [SerializeField] private float selectionBorderSize = 8f;
 
+    // The shuffle swaps cards in pairs. Every value below is "x = first round (easy), y = last round (hard)";
+    // rounds in between are blended using difficultyCurve.
     [Header("Shuffle")]
-    [SerializeField] private float shuffleSpeed = 800f;
-    [SerializeField] private float shuffleDuration = 2f;
-    [SerializeField] private float returnSpeed = 1200f;
+    [Tooltip("How fast the difficulty grows. X axis: 0 = first round, 1 = last round. Y axis: 0 = easy values, 1 = hard values.")]
+    [SerializeField] private AnimationCurve difficultyCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
+    [Tooltip("How many swaps happen in a round. x = first round, y = last round.")]
+    [SerializeField] private Vector2Int swapsPerRound = new Vector2Int(3, 14);
+    [Tooltip("Seconds one swap takes. x = first round, y = last round.")]
+    [SerializeField] private Vector2 swapDuration = new Vector2(0.7f, 0.22f);
+    [Tooltip("How many pairs swap at the same time. x = first round, y = last round.")]
+    [SerializeField] private Vector2Int simultaneousSwaps = new Vector2Int(1, 3);
+    [Tooltip("Pause in seconds between swaps. x = first round, y = last round.")]
+    [SerializeField] private Vector2 pauseBetweenSwaps = new Vector2(0.3f, 0f);
+    [Tooltip("How far the two cards curve around each other while swapping, as a part of the distance between them.")]
+    [SerializeField] private float swapArc = 0.3f;
 
 
     public bool IsShuffling { get; private set; }
@@ -247,58 +258,131 @@ public class MemoryGameManager : MonoBehaviour, IMinigameStart
     {
         IsShuffling = true;
 
+        float difficulty = GetShuffleDifficulty();
+        int swapCount = Mathf.RoundToInt(Mathf.Lerp(swapsPerRound.x, swapsPerRound.y, difficulty));
+        float duration = Mathf.Max(0.05f, Mathf.Lerp(swapDuration.x, swapDuration.y, difficulty));
+        int maxAtOnce = Mathf.Max(1, Mathf.RoundToInt(Mathf.Lerp(simultaneousSwaps.x, simultaneousSwaps.y, difficulty)));
+        float pause = Mathf.Max(0f, Mathf.Lerp(pauseBetweenSwaps.x, pauseBetweenSwaps.y, difficulty));
+
         int columns = cards.GetLength(0);
         int rowCount = cards.GetLength(1);
-        Transform[] rows = { firstRow, secondRow, thirdRow };
 
-        List<MemoryCard> allCards = new List<MemoryCard>();
+        List<Vector2Int> filledSlots = new List<Vector2Int>();
         for (int r = 0; r < rowCount; r++)
             for (int c = 0; c < columns; c++)
-                if (cards[c, r] != null) allCards.Add(cards[c, r]);
+                if (cards[c, r] != null) filledSlots.Add(new Vector2Int(c, r));
 
-        foreach (MemoryCard memoryCard in allCards)
-            GetMover(memoryCard).StartMoving(shuffleSpeed);
-
-        yield return new WaitForSeconds(shuffleDuration);
-
-        for (int i = allCards.Count - 1; i > 0; i--)
+        int swapsDone = 0;
+        while (swapsDone < swapCount && filledSlots.Count >= 2)
         {
-            int j = Random.Range(0, i + 1);
-            (allCards[i], allCards[j]) = (allCards[j], allCards[i]);
+            int atOnce = Mathf.Min(maxAtOnce, swapCount - swapsDone, filledSlots.Count / 2);
+            List<(Vector2Int a, Vector2Int b)> pairs = PickSwapPairs(filledSlots, atOnce, difficulty);
+            if (pairs.Count == 0) break;
+
+            yield return AnimateSwaps(pairs, duration);
+
+            foreach ((Vector2Int a, Vector2Int b) in pairs)
+            {
+                (cards[a.x, a.y], cards[b.x, b.y]) = (cards[b.x, b.y], cards[a.x, a.y]);
+            }
+
+            swapsDone += pairs.Count;
+            if (pause > 0f) yield return new WaitForSeconds(pause);
         }
 
-        int index = 0;
+        Transform[] rows = { firstRow, secondRow, thirdRow };
         for (int r = 0; r < rowCount; r++)
         {
             for (int c = 0; c < columns; c++)
             {
                 if (cards[c, r] == null) continue;
 
-                MemoryCard memoryCard = allCards[index++];
+                MemoryCard memoryCard = cards[c, r];
                 memoryCard.row = rows[r];
                 memoryCard.card.transform.SetParent(rows[r], true);
-                cards[c, r] = memoryCard;
-
-                GetMover(memoryCard).MoveToGridPosition(c, r, returnSpeed);
+                memoryCard.card.transform.position = slotWorldPositions[c, r];
+                memoryCard.card.transform.SetSiblingIndex(c);
             }
         }
 
         UpdateCardObjects();
 
-        yield return new WaitUntil(() => allCards.All(card => !GetMover(card).IsMoving));
-
-        for (int r = 0; r < rowCount; r++)
-        {
-            for (int c = 0; c < columns; c++)
-            {
-                if (cards[c, r] == null) continue;
-                cards[c, r].card.transform.position = slotWorldPositions[c, r];
-                cards[c, r].card.transform.SetSiblingIndex(c);
-            }
-        }
-
         IsShuffling = false;
         ShuffleFinished?.Invoke();
+    }
+
+    // 0 in the first round, 1 in the last round, shaped by difficultyCurve.
+    private float GetShuffleDifficulty()
+    {
+        float progress = roundAmount <= 1 ? 1f : (CurrentRound - 1f) / (roundAmount - 1f);
+        return Mathf.Clamp01(difficultyCurve.Evaluate(Mathf.Clamp01(progress)));
+    }
+
+    // Picks pairs of cards that swap at the same time. No card is in two pairs at once.
+    // In easy rounds cards mostly swap with a neighbour; in hard rounds they swap with any card.
+    private List<(Vector2Int a, Vector2Int b)> PickSwapPairs(List<Vector2Int> filledSlots, int amount, float difficulty)
+    {
+        List<Vector2Int> free = new List<Vector2Int>(filledSlots);
+        List<(Vector2Int a, Vector2Int b)> pairs = new List<(Vector2Int a, Vector2Int b)>();
+
+        for (int i = 0; i < amount && free.Count >= 2; i++)
+        {
+            Vector2Int a = free[Random.Range(0, free.Count)];
+            free.Remove(a);
+
+            List<Vector2Int> options = free;
+            if (Random.value > difficulty)
+            {
+                List<Vector2Int> neighbours = free.FindAll(slot => Mathf.Abs(slot.x - a.x) + Mathf.Abs(slot.y - a.y) == 1);
+                if (neighbours.Count > 0) options = neighbours;
+            }
+
+            Vector2Int b = options[Random.Range(0, options.Count)];
+            free.Remove(b);
+            pairs.Add((a, b));
+        }
+
+        return pairs;
+    }
+
+    // Moves both cards of every pair to each other's slot along opposite curves, so they never overlap.
+    private IEnumerator AnimateSwaps(List<(Vector2Int a, Vector2Int b)> pairs, float duration)
+    {
+        Canvas canvas = firstRow.GetComponentInParent<Canvas>();
+        Transform space = canvas != null ? canvas.rootCanvas.transform : firstRow;
+
+        List<(Transform card, Vector3 from, Vector3 to, Vector3 arc)> moves = new List<(Transform, Vector3, Vector3, Vector3)>();
+        foreach ((Vector2Int a, Vector2Int b) in pairs)
+        {
+            Vector3 from = slotWorldPositions[a.x, a.y];
+            Vector3 to = slotWorldPositions[b.x, b.y];
+
+            Vector3 localDirection = space.InverseTransformVector(to - from);
+            Vector3 arc = space.TransformVector(new Vector3(-localDirection.y, localDirection.x, 0f)) * swapArc;
+
+            moves.Add((cards[a.x, a.y].card.transform, from, to, arc));
+            moves.Add((cards[b.x, b.y].card.transform, to, from, -arc));
+        }
+
+        float time = 0f;
+        while (time < duration)
+        {
+            time += Time.deltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(time / duration));
+            float bulge = Mathf.Sin(t * Mathf.PI);
+
+            foreach ((Transform card, Vector3 from, Vector3 to, Vector3 arc) in moves)
+            {
+                card.position = Vector3.Lerp(from, to, t) + arc * bulge;
+            }
+
+            yield return null;
+        }
+
+        foreach ((Transform card, Vector3 _, Vector3 to, Vector3 _) in moves)
+        {
+            card.position = to;
+        }
     }
 
     public void UpdateCardObjects()
@@ -311,13 +395,6 @@ public class MemoryGameManager : MonoBehaviour, IMinigameStart
         for (int r = 0; r < rowCount; r++)
             for (int c = 0; c < columns; c++)
                 cardObjects[c, r] = cards[c, r] != null ? cards[c, r].card.gameObject : null;
-    }
-
-    private CardMover GetMover(MemoryCard memoryCard)
-    {
-        CardMover mover = memoryCard.card.GetComponent<CardMover>();
-        if (mover == null) mover = memoryCard.card.gameObject.AddComponent<CardMover>();
-        return mover;
     }
 
     private void CollectCards()

@@ -34,6 +34,19 @@ public class GridTile : MonoBehaviour
         return HasCollectible() ? _collectiblePrefab : null;
     }
 
+    // Used when this tile replaces another one (e.g. a normal tile turning into a shop tile),
+    // so the collectible and player that were on the old tile stay on the board.
+    public void TakeOverFrom(GridTile oldTile)
+    {
+        _collectible = oldTile._collectible;
+        _collectiblePrefab = oldTile._collectiblePrefab;
+        _player = oldTile._player;
+
+        oldTile._collectible = null;
+        oldTile._collectiblePrefab = null;
+        oldTile._player = null;
+    }
+
     public void SetPlayer(Transform player)
     {
         _player = player;
@@ -51,7 +64,7 @@ public class GridTile : MonoBehaviour
 
     public virtual void OnStay()
     {
-        StartCoroutine(GameManager.Instance.StartPlayerTurn());
+        GameManager.Instance.NextTurn();
     }
     
 }

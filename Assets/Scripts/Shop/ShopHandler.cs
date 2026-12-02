@@ -140,7 +140,7 @@ public class ShopHandler : MonoBehaviour
 
     private void ContinueGame()
     {
-        StartCoroutine(GameManager.Instance.StartPlayerTurn());
+        GameManager.Instance.NextTurn();
     }
 
     private void ShowMessage(string message)
