@@ -3125,6 +3125,7 @@ MonoBehaviour:
   - {fileID: 6412381386031953110, guid: 53fcecc4baf6b6b4bb3d876edb55d10d, type: 3}
   - {fileID: 9068851673094950889, guid: 97ae9daa3acc0c44aa3d5c5a7476e1c9, type: 3}
   - {fileID: 7783549641717441410, guid: 2d639ddc8365a2f4f86fc3cfdd745d85, type: 3}
+  - {fileID: 2102501434371806425, guid: 4d52bba273a69a1438235b26d630d8ae, type: 3}
   amountOfCardsInShop: 3
   shopPanel: {fileID: 2127453125}
   shopCardFolder: {fileID: 303839080}
@@ -4249,6 +4250,10 @@ MonoBehaviour:
     coverage: 0.1
     minAmount: 1
     maxAmount: 2
+  - prefab: {fileID: 545398806731031414, guid: 6c44abed10817804ebb3cccdf9384e31, type: 3}
+    coverage: 0.05
+    minAmount: 1
+    maxAmount: 4
   maxTotalCoverage: 0.5
 --- !u!1 &1561899214
 GameObject:

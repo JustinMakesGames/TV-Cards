@@ -39,6 +39,7 @@ public class ShopCardHandler : BasicCardHandler, ICardHandler
             case ShopCardType.Attack:
                 return $"Range {range}\nDamage {damage}";
             default:
+                if (cardToGive && cardToGive.TryGetComponent(out EventCardHandler eventCard)) return eventCard.ReturnDescription();
                 return cardToGive ? cardToGive.name : "";
         }
     }

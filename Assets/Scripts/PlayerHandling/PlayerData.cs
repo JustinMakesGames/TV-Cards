@@ -154,6 +154,11 @@ public class PlayerData : MonoBehaviour
         return attackCardFolder;
     }
 
+    public Transform ReturnEventCardFolder()
+    {
+        return eventCardFolder;
+    }
+
     public Transform ReturnPlayerObject()
     {
         return gridPlayerObject.transform;

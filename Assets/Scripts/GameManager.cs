@@ -19,6 +19,8 @@ public class GameManager : MonoBehaviour
 
     [Header("Minigames")]
     [SerializeField] private string[] minigameScenes = { "MemoryMinigameScene" };
+    [Tooltip("For testing: when filled in, the main game always plays this minigame scene instead of a random one. Leave empty for normal play.")]
+    [SerializeField] private string testMinigameScene = "";
     [SerializeField] private int[] coinsPerPlacement = { 10, 5, 2, 0 };
     [SerializeField] private float fadeDuration = SceneFader.DefaultDuration;
 
@@ -158,7 +160,7 @@ public class GameManager : MonoBehaviour
 
         if (roundFinished)
         {
-            if (minigameScenes.Length > 0) yield return PlayMinigame();
+            if (minigameScenes.Length > 0 || !string.IsNullOrEmpty(testMinigameScene)) yield return PlayMinigame();
 
             if (_currentTurn >= maxTurns)
             {
@@ -253,7 +255,9 @@ public class GameManager : MonoBehaviour
 
     private IEnumerator PlayMinigame()
     {
-        string sceneName = minigameScenes[Random.Range(0, minigameScenes.Length)];
+        string sceneName = string.IsNullOrEmpty(testMinigameScene)
+            ? minigameScenes[Random.Range(0, minigameScenes.Length)]
+            : testMinigameScene;
         Scene mainScene = SceneManager.GetActiveScene();
         Transform[] mainPlayerHolder = PlayerHolder.ReturnPlayers();
 

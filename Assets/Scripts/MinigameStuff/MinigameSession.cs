@@ -16,10 +16,23 @@ public struct MinigameResult
 public static class MinigameSession
 {
     public static bool IsRunning { get; private set; }
+    public static bool IsStandalone => !IsRunning;
     public static bool IsFinished { get; private set; }
     public static List<MinigameResult> Results { get; private set; } = new List<MinigameResult>();
 
+    public static event System.Action<List<MinigameResult>> Finished;
+
     private static List<Transform> _mainGamePlayers = new List<Transform>();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        IsRunning = false;
+        IsFinished = false;
+        Results = new List<MinigameResult>();
+        Finished = null;
+        _mainGamePlayers = new List<Transform>();
+    }
 
     public static void Begin(List<Transform> mainGamePlayers)
     {
@@ -36,12 +49,20 @@ public static class MinigameSession
 
         foreach (MinigameResult result in results)
             Debug.Log($"Minigame result: {result.playerName} finished #{result.placement}");
+
+        Finished?.Invoke(results);
     }
 
     public static void End()
     {
         IsRunning = false;
         IsFinished = false;
+    }
+
+    public static bool TryGetMainGamePlayer(string playerName, out Transform mainPlayer)
+    {
+        mainPlayer = IsRunning ? _mainGamePlayers.Find(p => p != null && p.name == playerName) : null;
+        return mainPlayer != null;
     }
 
     public static void ApplyMainGamePlayerSettings(IEnumerable<Transform> minigamePlayers)

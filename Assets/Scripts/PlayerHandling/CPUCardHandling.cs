@@ -68,6 +68,8 @@ public class CPUCardHandling : MonoBehaviour
     private GameObject ChooseCard(List<GameObject> cards)
     {
         if (ContainsCard<ShopCardHandler>(cards)) return ChooseShopCard(cards);
+        if (ContainsCard<TargetPlayerCard>(cards)) return ChooseTargetPlayer(cards);
+        if (ContainsCard<EventCardHandler>(cards)) return ChooseEventCard(cards);
         if (ContainsCard<MovementCardHandling>(cards)) return ChooseMovementCard(cards);
         if (ContainsCard<AttackCardHandler>(cards)) return ChooseAttackCard(cards);
 
@@ -89,8 +91,60 @@ public class CPUCardHandling : MonoBehaviour
         return affordable.Count > 0 ? affordable[Random.Range(0, affordable.Count)] : cancel;
     }
 
+    // CPU steals from the player with the most coins.
+    private GameObject ChooseTargetPlayer(List<GameObject> cards)
+    {
+        GameObject best = null;
+        int mostCoins = int.MinValue;
+
+        foreach (GameObject card in cards)
+        {
+            if (!card.TryGetComponent(out TargetPlayerCard target)) continue;
+
+            int coins = target.ReturnTarget() && target.ReturnTarget().TryGetComponent(out PlayerData data) ? data.Coins : 0;
+            if (coins > mostCoins)
+            {
+                mostCoins = coins;
+                best = card;
+            }
+        }
+
+        return best;
+    }
+
+    private GameObject ChooseEventCard(List<GameObject> cards)
+    {
+        foreach (GameObject card in cards)
+        {
+            if (card.TryGetComponent(out EventCardHandler eventCard) && eventCard.IsUseful(transform)) return card;
+        }
+
+        foreach (GameObject card in cards)
+        {
+            if (card.TryGetComponent(out EventCardHandler _)) return card;
+        }
+
+        return null;
+    }
+
+    private bool HasUsefulEventCard()
+    {
+        Transform folder = _playerData.ReturnEventCardFolder();
+        if (!folder) return false;
+
+        foreach (Transform child in folder)
+        {
+            if (child.TryGetComponent(out EventCardHandler eventCard) && eventCard.IsUseful(transform)) return true;
+        }
+
+        return false;
+    }
+
     private GameObject ChooseOption(List<GameObject> cards)
     {
+        GameObject eventOption = ReturnOption(cards, _playerData.ReturnEventCardFolder());
+        if (eventOption && HasUsefulEventCard()) return eventOption;
+
         GameObject movementOption = ReturnOption(cards, _playerData.ReturnMovementCardFolder());
         if (movementOption && CPUBoardHelper.HasMovementCards(_playerData)) return movementOption;
 
