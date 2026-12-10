@@ -257,6 +257,7 @@ public class CPUCardHandling : MonoBehaviour
         for (int i = 0; i < randomCardMovement; i++)
         {
             yield return new WaitForSeconds(GetRandomThinkTime());
+            if (!_playerCardPickSystem.CanChooseCard) yield break;
             int randomDirection = (Random.Range(0, 2) == 0 ? 1 : -1);
 
             _playerCardPickSystem.HandleMovement(randomDirection);
@@ -270,7 +271,7 @@ public class CPUCardHandling : MonoBehaviour
     {
         GameObject chosenCard = null;
 
-        while (true)
+        while (_playerCardPickSystem.CanChooseCard)
         {
             List<GameObject> cards = _playerCardPickSystem.ReturnCards();
             if (cards == null || cards.Count == 0) yield break;
@@ -304,7 +305,7 @@ public class CPUCardHandling : MonoBehaviour
 
     private IEnumerator PickCard(GameObject chosenCard)
     {
-        while (true)
+        while (_playerCardPickSystem.CanChooseCard)
         {
             List<GameObject> cards = _playerCardPickSystem.ReturnCards();
             int targetIndex = cards.IndexOf(chosenCard);

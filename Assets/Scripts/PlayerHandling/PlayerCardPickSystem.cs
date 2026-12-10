@@ -42,6 +42,8 @@ public class PlayerCardPickSystem : MonoBehaviour
 
     }
 
+    public bool CanChooseCard => _canChooseCard;
+
     public List<GameObject> ReturnCards()
     {
         return _cards;
@@ -84,7 +86,7 @@ public class PlayerCardPickSystem : MonoBehaviour
     public void MoveForCards(InputAction.CallbackContext context) 
     {
 
-        if (!context.performed || !_canChooseCard) return;
+        if (!context.performed || !_canChooseCard || IsCPU()) return;
         print(context.ReadValue<Vector2>().x);
 
         float movement = context.ReadValue<Vector2>().x;
@@ -102,6 +104,8 @@ public class PlayerCardPickSystem : MonoBehaviour
 
     public void HandleMovement(int direction)
     {
+        if (!_canChooseCard) return;
+
         HandleDehover();
         _currentLocation += direction;
         HandleCardSelectionMovement(true);
@@ -109,7 +113,7 @@ public class PlayerCardPickSystem : MonoBehaviour
 
     private void HandleDehover()
     {
-        if (_selectedCard.TryGetComponent(out ICardHandler cardHandler))
+        if (_selectedCard != null && _selectedCard.TryGetComponent(out ICardHandler cardHandler))
         {
             cardHandler.OnDehovered();
         }
@@ -117,7 +121,7 @@ public class PlayerCardPickSystem : MonoBehaviour
 
     public void PressCard(InputAction.CallbackContext context)
     {
-        if (!context.started || !_canChooseCard) return;
+        if (!context.started || !_canChooseCard || IsCPU()) return;
 
         SelectCard();
         
@@ -145,6 +149,8 @@ public class PlayerCardPickSystem : MonoBehaviour
 
     public void SelectCard()
     {
+        if (!_canChooseCard || _selectedCard == null) return;
+
         if (_selectedCard.TryGetComponent(out ICardHandler cardHandler))
         {
             DisableCardPicking();
@@ -212,6 +218,11 @@ public class PlayerCardPickSystem : MonoBehaviour
         }
 
         return _selectedCard.transform.position;
+    }
+
+    private bool IsCPU()
+    {
+        return TryGetComponent(out PlayerOrCPUChecker playerOrCPUChecker) && playerOrCPUChecker.PlayerOrCPU() == PlayerOrCPU.CPU;
     }
 
     private void DisableCardPicking()

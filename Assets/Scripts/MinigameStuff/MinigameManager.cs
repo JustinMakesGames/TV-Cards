@@ -30,6 +30,7 @@ public class MinigameManager : MonoBehaviour
             .ToArray();
 
         MinigameSession.ApplyMainGamePlayerSettings(minigamePlayers.Select(checker => checker.transform));
+        CharacterSelectionApplier.Apply(minigamePlayers.Select(checker => checker.transform));
 
         IMinigameStart minigame = FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)
             .Where(behaviour => behaviour.gameObject.scene == gameObject.scene)

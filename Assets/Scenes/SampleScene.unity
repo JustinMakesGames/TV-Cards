@@ -3663,6 +3663,7 @@ MonoBehaviour:
   randomAttackCardEvent: {fileID: 11400000, guid: e07e94bcee94cab49b6c96c3f721b6ee, type: 2}
   minigameScenes:
   - MemoryMinigameScene
+  testMinigameScene: 
   coinsPerPlacement: 0a000000050000000200000000000000
   fadeDuration: 0.5
   maxTurns: 3
@@ -5292,6 +5293,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: Players
       objectReference: {fileID: 0}
+    - target: {fileID: 7596481845955370284, guid: 6329094dddeb9914099b319490a4c2aa, type: 3}
+      propertyPath: lineUpBySeat
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7596481845955370284, guid: 6329094dddeb9914099b319490a4c2aa, type: 3}
+      propertyPath: playerCameras.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7596481845955370284, guid: 6329094dddeb9914099b319490a4c2aa, type: 3}
+      propertyPath: 'playerCameras.Array.data[0]'
+      value: 
+      objectReference: {fileID: 1561899215}
+    - target: {fileID: 7596481845955370284, guid: 6329094dddeb9914099b319490a4c2aa, type: 3}
+      propertyPath: 'playerCameras.Array.data[1]'
+      value: 
+      objectReference: {fileID: 1947595289}
+    - target: {fileID: 7596481845955370284, guid: 6329094dddeb9914099b319490a4c2aa, type: 3}
+      propertyPath: 'playerCameras.Array.data[2]'
+      value: 
+      objectReference: {fileID: 523681945}
+    - target: {fileID: 7596481845955370284, guid: 6329094dddeb9914099b319490a4c2aa, type: 3}
+      propertyPath: 'playerCameras.Array.data[3]'
+      value: 
+      objectReference: {fileID: 1102269090}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

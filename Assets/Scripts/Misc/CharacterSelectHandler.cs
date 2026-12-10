@@ -166,6 +166,24 @@ public class CharacterSelectHandler : MonoBehaviour
         readyButton.interactable = AllChosen();
     }
 
+    private void AssignCPUCharacters(CharacterSelectionSaveData data)
+    {
+        List<int> free = new List<int>();
+        for (int i = 0; i < characterOptions.Length; i++)
+        {
+            if (!data.players.Exists(entry => entry.isPlayer && entry.character == i)) free.Add(i);
+        }
+
+        foreach (CharacterSelectionEntry entry in data.players)
+        {
+            if (entry.isPlayer || free.Count == 0) continue;
+
+            int pick = UnityEngine.Random.Range(0, free.Count);
+            entry.character = free[pick];
+            free.RemoveAt(pick);
+        }
+    }
+
     private void StartGame()
     {
         _starting = true;
@@ -184,6 +202,7 @@ public class CharacterSelectHandler : MonoBehaviour
             });
         }
 
+        AssignCPUCharacters(data);
         CharacterSelectionSaveManager.SaveSelection(data);
         SceneFader.LoadScene(gameSceneName);
     }

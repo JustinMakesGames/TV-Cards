@@ -289,6 +289,7 @@ public class GameManager : MonoBehaviour
 
         PlayerHolder.SetPlayers(mainPlayerHolder);
         MinigameSession.End();
+        CharacterSelectionApplier.ApplyDevices(players);
 
         cameraEvent?.Invoke(CameraKind.GridCamera);
         yield return SceneFader.FadeFromBlack(fadeDuration);

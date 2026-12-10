@@ -34,7 +34,7 @@ public class DialogueSystem : MonoBehaviour
     {
         _canContinueDialogue = false;
         yield return StartCoroutine(ShowDialogue(dialogue));
-        PlayerHolder.SetPlayerDialogueOption(Players.RedPlayer);
+        PlayerHolder.SetPlayerDialogueOption(CharacterSelectionApplier.HostCharacter);
 
         while (!_canContinueDialogue)
         {
@@ -109,7 +109,7 @@ public class DialogueSystem : MonoBehaviour
             possibleSelectedGameObjects[0, i] = optionsTab.transform.GetChild(i).gameObject;
         }
 
-        PlayerHolder.SetPlayerUISelection(Players.RedPlayer, possibleSelectedGameObjects);
+        PlayerHolder.SetPlayerUISelection(CharacterSelectionApplier.HostCharacter, possibleSelectedGameObjects);
     }
 
     public void PlayerChoosesFirstOption()
