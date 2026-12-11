@@ -47,6 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EventCardPickupHandler
   possibleEventCards:
   - {fileID: 3544121403237413989, guid: 2eb22c03013046e4c8ede4cb2adc4e92, type: 3}
+  - {fileID: 3544121403237413989, guid: 99a5e29b184239f4594e81f482404a7e, type: 3}
 --- !u!1 &1182239412938543082
 GameObject:
   m_ObjectHideFlags: 0

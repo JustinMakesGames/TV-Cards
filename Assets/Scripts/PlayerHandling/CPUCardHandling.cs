@@ -91,20 +91,20 @@ public class CPUCardHandling : MonoBehaviour
         return affordable.Count > 0 ? affordable[Random.Range(0, affordable.Count)] : cancel;
     }
 
-    // CPU steals from the player with the most coins.
+    // CPU picks the target the event card scores highest (e.g. the player with the most coins).
     private GameObject ChooseTargetPlayer(List<GameObject> cards)
     {
         GameObject best = null;
-        int mostCoins = int.MinValue;
+        int bestScore = int.MinValue;
 
         foreach (GameObject card in cards)
         {
             if (!card.TryGetComponent(out TargetPlayerCard target)) continue;
 
-            int coins = target.ReturnTarget() && target.ReturnTarget().TryGetComponent(out PlayerData data) ? data.Coins : 0;
-            if (coins > mostCoins)
+            int score = target.ReturnScore();
+            if (score > bestScore)
             {
-                mostCoins = coins;
+                bestScore = score;
                 best = card;
             }
         }
