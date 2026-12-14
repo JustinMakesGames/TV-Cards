@@ -23,6 +23,10 @@ public class CPUCardHandling : MonoBehaviour
 
     [SerializeField] private float chosenCardHoverTime = 0.6f;
 
+    [SerializeField] private float minimumBoardThinkTime = 0.08f;
+    [SerializeField] private float maximumBoardThinkTime = 0.18f;
+    [SerializeField] private float boardCardHoverTime = 0.2f;
+
     private void Awake()
     {
         _playerCardPickSystem = GetComponent<PlayerCardPickSystem>();
@@ -256,13 +260,13 @@ public class CPUCardHandling : MonoBehaviour
 
         for (int i = 0; i < randomCardMovement; i++)
         {
-            yield return new WaitForSeconds(GetRandomThinkTime());
+            yield return new WaitForSeconds(GetBoardThinkTime());
             if (!_playerCardPickSystem.CanChooseCard) yield break;
             int randomDirection = (Random.Range(0, 2) == 0 ? 1 : -1);
 
             _playerCardPickSystem.HandleMovement(randomDirection);
         }
-        yield return new WaitForSeconds(GetRandomThinkTime());
+        yield return new WaitForSeconds(GetBoardThinkTime());
 
         _playerCardPickSystem.SelectCard();
     }
@@ -313,11 +317,11 @@ public class CPUCardHandling : MonoBehaviour
 
             if (targetIndex < 0 || targetIndex == currentIndex) break;
 
-            yield return new WaitForSeconds(GetRandomThinkTime());
+            yield return new WaitForSeconds(GetBoardThinkTime());
             _playerCardPickSystem.HandleMovement(ReturnShortestDirection(currentIndex, targetIndex, cards.Count));
         }
 
-        yield return new WaitForSeconds(Mathf.Max(chosenCardHoverTime, GetRandomThinkTime()));
+        yield return new WaitForSeconds(Mathf.Max(boardCardHoverTime, GetBoardThinkTime()));
 
         _playerCardPickSystem.SelectCard();
     }
@@ -332,5 +336,10 @@ public class CPUCardHandling : MonoBehaviour
     private float GetRandomThinkTime()
     {
         return Random.Range(minimumThinkTime, maximumThinkTime);
+    }
+
+    private float GetBoardThinkTime()
+    {
+        return Random.Range(minimumBoardThinkTime, maximumBoardThinkTime);
     }
 }

@@ -74,6 +74,11 @@ public class GameManager : MonoBehaviour
         return players;
     }
 
+    public Transform ReturnCurrentPlayer()
+    {
+        return players != null && _currentPlayer >= 0 && _currentPlayer < players.Count ? players[_currentPlayer] : null;
+    }
+
     private void SetAllPlayerPlacements()
     {
         for (int i = 0; i < players.Count; i++)
@@ -160,6 +165,7 @@ public class GameManager : MonoBehaviour
 
         if (roundFinished)
         {
+            if (TurnScreen.Instance) TurnScreen.Instance.Hide();
             if (minigameScenes.Length > 0 || !string.IsNullOrEmpty(testMinigameScene)) yield return PlayMinigame();
 
             if (_currentTurn >= maxTurns)
@@ -171,14 +177,15 @@ public class GameManager : MonoBehaviour
             _currentTurn++;
         }
 
+        if (newTurnStarts && GridHandler.Instance) GridHandler.Instance.RandomizeShopTiles();
+
+        if (_currentPlayer < 0 && TVTransition.Instance) yield return TVTransition.Instance.ZoomIntoTV();
+
         _currentPlayer = roundFinished ? 0 : _currentPlayer + 1;
         cameraEvent?.Invoke(CameraKind.GridCamera);
+        if (TurnScreen.Instance) TurnScreen.Instance.Show(players[_currentPlayer]);
 
-        if (newTurnStarts)
-        {
-            if (GridHandler.Instance) GridHandler.Instance.RandomizeShopTiles();
-            yield return AnnounceTurn();
-        }
+        if (newTurnStarts) yield return AnnounceTurn();
 
         yield return new WaitForSeconds(2);
 

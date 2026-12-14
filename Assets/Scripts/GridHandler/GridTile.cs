@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class GridTile : MonoBehaviour
@@ -5,7 +6,7 @@ public class GridTile : MonoBehaviour
     
     private GameObject _collectible;
     private GameObject _collectiblePrefab;
-    private Transform _player;
+    private readonly List<Transform> _players = new List<Transform>();
 
     public virtual void OnWalk(Transform player)
     {
@@ -40,26 +41,31 @@ public class GridTile : MonoBehaviour
     {
         _collectible = oldTile._collectible;
         _collectiblePrefab = oldTile._collectiblePrefab;
-        _player = oldTile._player;
+        _players.AddRange(oldTile._players);
 
         oldTile._collectible = null;
         oldTile._collectiblePrefab = null;
-        oldTile._player = null;
+        oldTile._players.Clear();
     }
 
     public void SetPlayer(Transform player)
     {
-        _player = player;
+        if (!_players.Contains(player)) _players.Add(player);
     }
 
-    public void DeletePlayer()
+    public void DeletePlayer(Transform player)
     {
-        _player = null;
+        _players.Remove(player);
     }
 
     public Transform ReturnPlayer()
     {
-        return _player;
+        return _players.Count > 0 ? _players[_players.Count - 1] : null;
+    }
+
+    public IReadOnlyList<Transform> ReturnPlayers()
+    {
+        return _players;
     }
 
     public virtual void OnStay()

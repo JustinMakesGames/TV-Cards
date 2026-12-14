@@ -11,9 +11,11 @@ public class PlayerAttackHandler : MonoBehaviour
         {
             if (tile.TryGetComponent(out GridTile gridTile))
             {
-                Transform otherPlayer = gridTile.ReturnPlayer();
-                if (!otherPlayer || otherPlayer == transform) continue;
-                StealHearts(otherPlayer, damage);
+                foreach (Transform otherPlayer in gridTile.ReturnPlayers())
+                {
+                    if (!otherPlayer || otherPlayer == transform) continue;
+                    StealHearts(otherPlayer, damage);
+                }
             }
         }
 
@@ -28,14 +30,17 @@ public class PlayerAttackHandler : MonoBehaviour
 
     private void StealHearts(Transform otherPlayer, int damage)
     {
+        int stolenHearts = 0;
+
         if (otherPlayer.TryGetComponent(out PlayerData otherPlayerData))
         {
-            otherPlayerData.ChangeHeartPointsAmount(-damage);
+            stolenHearts = Mathf.Clamp(damage, 0, otherPlayerData.HeartPoints);
+            otherPlayerData.ChangeHeartPointsAmount(-stolenHearts);
         }
 
         if (TryGetComponent(out PlayerData playerData))
         {
-            playerData.ChangeHeartPointsAmount(damage);
+            playerData.ChangeHeartPointsAmount(stolenHearts);
         }
     }
 }

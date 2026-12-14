@@ -6,11 +6,11 @@ using UnityEngine;
 public class CPUMovementHandler : MonoBehaviour
 {
     [Tooltip("Pause after the selection marker appears, before the CPU takes its first step.")]
-    [SerializeField] private float startDelay = 0.5f;
-    [SerializeField] private float minimumStepTime = 0.3f;
-    [SerializeField] private float maximumStepTime = 0.45f;
+    [SerializeField] private float startDelay = 0.15f;
+    [SerializeField] private float minimumStepTime = 0.1f;
+    [SerializeField] private float maximumStepTime = 0.15f;
     [Tooltip("Pause on the final tile before the CPU confirms and walks there.")]
-    [SerializeField] private float confirmTime = 0.6f;
+    [SerializeField] private float confirmTime = 0.2f;
 
     private static readonly Vector2Int[] Directions =
     {

@@ -15,6 +15,7 @@ public class MainMenuInputHandler : MonoBehaviour
     private Vector2Int _returnCoordinates;
 
     public InputDevice ClaimedDevice => _device;
+    public bool AcceptsInput => enabled && Time.frameCount != _ignoreInputFrame;
 
     private void Awake()
     {
@@ -40,6 +41,13 @@ public class MainMenuInputHandler : MonoBehaviour
 
         if (MenuDeviceInput.ConfirmPressed(_device)) Confirm();
         else if (MenuDeviceInput.BackPressed(_device)) SelectBackButton();
+    }
+
+    public void Open(InputDevice device)
+    {
+        enabled = true;
+        _ignoreInputFrame = Time.frameCount;
+        Claim(device);
     }
 
     public void HideMenu()

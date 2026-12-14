@@ -8,6 +8,9 @@ public class PlayerCardPickSystem : MonoBehaviour
 {
     [SerializeField] private GameObject cursor;
     [SerializeField] private int cursorSortingOrder = 1000;
+    [SerializeField] private Canvas playerCanvas;
+    [SerializeField] private int pickingSortingOrder = -20;
+    private int _defaultCanvasSortingOrder;
     private List<GameObject> _cards;
 
     private GameObject _selectedCard;
@@ -16,15 +19,19 @@ public class PlayerCardPickSystem : MonoBehaviour
 
     private void Awake()
     {
+        if (playerCanvas != null) _defaultCanvasSortingOrder = playerCanvas.sortingOrder;
+    }
+
+    private void ShowCursor()
+    {
         if (cursor == null) return;
 
-        if (!cursor.TryGetComponent(out Canvas cursorCanvas))
+        cursor.SetActive(true);
+        if (cursor.TryGetComponent(out Canvas cursorCanvas))
         {
-            cursorCanvas = cursor.AddComponent<Canvas>();
+            cursorCanvas.overrideSorting = true;
+            cursorCanvas.sortingOrder = cursorSortingOrder;
         }
-
-        cursorCanvas.overrideSorting = true;
-        cursorCanvas.sortingOrder = cursorSortingOrder;
     }
 
     public void SetCards(List<GameObject> cards, GameObject startCard = null)
@@ -32,7 +39,8 @@ public class PlayerCardPickSystem : MonoBehaviour
         _currentLocation = startCard != null ? Mathf.Max(0, cards.IndexOf(startCard)) : 0;
         _cards = cards;
         _canChooseCard = true;
-        cursor?.SetActive(true);
+        if (playerCanvas != null) playerCanvas.sortingOrder = pickingSortingOrder;
+        ShowCursor();
         HandleCardSelectionMovement(true);
 
         if (TryGetComponent(out PlayerOrCPUChecker playerOrCPUChecker))
@@ -89,7 +97,10 @@ public class PlayerCardPickSystem : MonoBehaviour
         if (!context.performed || !_canChooseCard || IsCPU()) return;
         print(context.ReadValue<Vector2>().x);
 
-        float movement = context.ReadValue<Vector2>().x;
+        Vector2 direction = context.ReadValue<Vector2>();
+        if (Mathf.Abs(direction.y) > Mathf.Abs(direction.x)) return;
+
+        float movement = direction.x;
         if (movement > 0)
         {
             HandleMovement(1);
@@ -229,6 +240,7 @@ public class PlayerCardPickSystem : MonoBehaviour
     {
         _canChooseCard = false;
         cursor?.SetActive(false);
+        if (playerCanvas != null) playerCanvas.sortingOrder = _defaultCanvasSortingOrder;
 
     }
     

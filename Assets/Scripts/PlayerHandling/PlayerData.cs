@@ -121,9 +121,9 @@ public class PlayerData : MonoBehaviour
         GameObject[,] grid = GridHandler.Instance.ReturnGrid();
         Vector3 position = GridHandler.Instance.ReturnPosition(gridPosition);
 
-        if (grid[currentPlayerPosition.x, currentPlayerPosition.y].TryGetComponent(out GridTile oldTile) && oldTile.ReturnPlayer() == transform)
+        if (grid[currentPlayerPosition.x, currentPlayerPosition.y].TryGetComponent(out GridTile oldTile))
         {
-            oldTile.DeletePlayer();
+            oldTile.DeletePlayer(transform);
         }
 
         currentPlayerPosition = gridPosition;

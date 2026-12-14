@@ -40,7 +40,7 @@ public class MinigameReadySlot : MonoBehaviour
 
     private void Update()
     {
-        if (!_waiting) return;
+        if (!_waiting || PauseMenu.IsPaused) return;
 
         bool pressed = _gamepad != null
             ? _gamepad.buttonSouth.wasPressedThisFrame

@@ -32,7 +32,7 @@ public static class GameSaveManager
 
     public static void DeletePlayerData(string playerName)
     {
-        string path = Application.persistentDataPath + $"{playerName}.json";
+        string path = Application.persistentDataPath + $"/{playerName}.json";
 
         if (File.Exists(path))
         {

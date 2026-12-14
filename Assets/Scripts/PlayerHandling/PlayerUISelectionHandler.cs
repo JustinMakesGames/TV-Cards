@@ -50,8 +50,9 @@ public class PlayerUISelectionHandler : MonoBehaviour
         Vector2 value = context.ReadValue<Vector2>();
         Vector2Int direction = Vector2Int.zero;
 
-        if (value.x > 0f) direction = Vector2Int.right;
-        else if (value.x < 0f) direction = Vector2Int.left;
+        bool isHorizontal = Mathf.Abs(value.x) >= Mathf.Abs(value.y);
+        if (isHorizontal && value.x > 0f) direction = Vector2Int.right;
+        else if (isHorizontal && value.x < 0f) direction = Vector2Int.left;
         else if (value.y > 0f) direction = Vector2Int.down;
         else if (value.y < 0f) direction = Vector2Int.up;
 

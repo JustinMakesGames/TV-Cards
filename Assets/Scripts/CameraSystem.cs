@@ -11,7 +11,8 @@ public enum CameraKind
     GreenCamera = 5,
     YellowCamera = 6,
     GridCamera = 7,
-    PlayerCamera = 8
+    PlayerCamera = 8,
+    TVCamera = 9
 }
 public class CameraSystem : MonoBehaviour
 {

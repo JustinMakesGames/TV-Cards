@@ -79,6 +79,13 @@ public static class MenuDeviceInput
         return false;
     }
 
+    public static bool PausePressed(InputDevice device)
+    {
+        if (device is Gamepad gamepad) return gamepad.startButton.wasPressedThisFrame;
+        if (device is Keyboard keyboard) return keyboard.escapeKey.wasPressedThisFrame;
+        return false;
+    }
+
     private static bool AnyGamepadInput(Gamepad gamepad)
     {
         ButtonControl[] controls =

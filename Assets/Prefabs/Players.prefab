@@ -306,10 +306,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fbb5e83baef1d1446a3baa8b15005018, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CPUMovementHandler
-  startDelay: 0.5
-  minimumStepTime: 0.3
-  maximumStepTime: 0.45
-  confirmTime: 0.6
+  startDelay: 0.15
+  minimumStepTime: 0.1
+  maximumStepTime: 0.15
+  confirmTime: 0.2
 --- !u!1001 &1568108677592248333
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -579,10 +579,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fbb5e83baef1d1446a3baa8b15005018, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CPUMovementHandler
-  startDelay: 0.5
-  minimumStepTime: 0.3
-  maximumStepTime: 0.45
-  confirmTime: 0.6
+  startDelay: 0.15
+  minimumStepTime: 0.1
+  maximumStepTime: 0.15
+  confirmTime: 0.2
 --- !u!1001 &7806181189814417453
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -831,10 +831,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fbb5e83baef1d1446a3baa8b15005018, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CPUMovementHandler
-  startDelay: 0.5
-  minimumStepTime: 0.3
-  maximumStepTime: 0.45
-  confirmTime: 0.6
+  startDelay: 0.15
+  minimumStepTime: 0.1
+  maximumStepTime: 0.15
+  confirmTime: 0.2
 --- !u!4 &7281407632446956995 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 673817864685805038, guid: c52c91945d56f6047a17ddd12b282b8a, type: 3}
@@ -1024,10 +1024,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fbb5e83baef1d1446a3baa8b15005018, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CPUMovementHandler
-  startDelay: 0.5
-  minimumStepTime: 0.3
-  maximumStepTime: 0.45
-  confirmTime: 0.6
+  startDelay: 0.15
+  minimumStepTime: 0.1
+  maximumStepTime: 0.15
+  confirmTime: 0.2
 --- !u!4 &7230655819729595138 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 673817864685805038, guid: c52c91945d56f6047a17ddd12b282b8a, type: 3}

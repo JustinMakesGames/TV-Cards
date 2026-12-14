@@ -4,7 +4,7 @@ public class ShopGridHandler : GridTile
 {
     public override void OnStay()
     {
-        Transform player = ReturnPlayer();
+        Transform player = GameManager.Instance.ReturnCurrentPlayer();
 
         if (ShopHandler.Instance == null || player == null)
         {

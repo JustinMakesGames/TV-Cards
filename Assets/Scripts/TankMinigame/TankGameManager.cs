@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
@@ -11,6 +12,7 @@ public class TankGameManager : MonoBehaviour, IMinigameStart
     [SerializeField] private List<Transform> players = new List<Transform>();
     [SerializeField] private GameObject winnerBanner;
     [SerializeField] private TMP_Text winnerText;
+    [SerializeField] private float resultsShowTime = 3f;
 
     public bool IsPlaying { get; private set; }
 
@@ -59,6 +61,12 @@ public class TankGameManager : MonoBehaviour, IMinigameStart
         List<MinigameResult> results = new List<MinigameResult>();
         for (int i = 0; i < ranking.Count; i++) results.Add(new MinigameResult(GetPlayerName(ranking[i]), i + 1));
 
+        StartCoroutine(FinishAfterResults(results));
+    }
+
+    private IEnumerator FinishAfterResults(List<MinigameResult> results)
+    {
+        yield return new WaitForSeconds(resultsShowTime);
         MinigameSession.Finish(results);
     }
 

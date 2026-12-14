@@ -122,6 +122,7 @@ public class ShopHandler : MonoBehaviour
         _currentPlayer = null;
 
         ClearShopCards();
+        HideMessage();
         if (cancelCard) cancelCard.SetActive(false);
         if (shopPanel) shopPanel.SetActive(false);
 
@@ -153,6 +154,13 @@ public class ShopHandler : MonoBehaviour
 
         if (_messageRoutine != null) StopCoroutine(_messageRoutine);
         _messageRoutine = StartCoroutine(ShowMessageRoutine(message));
+    }
+
+    private void HideMessage()
+    {
+        if (_messageRoutine != null) StopCoroutine(_messageRoutine);
+        _messageRoutine = null;
+        if (messageText) messageText.gameObject.SetActive(false);
     }
 
     private IEnumerator ShowMessageRoutine(string message)

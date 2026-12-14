@@ -142,7 +142,9 @@ public class TurnOrderHandler : MonoBehaviour
 
     private IEnumerator ShowCards()
     {
-        yield return new WaitForSeconds(1);
+        if (StageCameraDirector.Instance) StageCameraDirector.Instance.Focus(CameraKind.PlayerCamera);
+
+        yield return new WaitForSeconds(2);
 
         for (int i = 0; i < _allSpawnedCards.Count; i++)
         {

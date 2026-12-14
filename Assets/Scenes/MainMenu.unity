@@ -9153,7 +9153,7 @@ MonoBehaviour:
   - {fileID: 1661202006}
   - {fileID: 903272327}
   readyButton: {fileID: 1684391618}
-  gameSceneName: SampleScene
+  gameSceneName: MainScene
   takenAlpha: 0.35
 --- !u!114 &1939849114
 MonoBehaviour:

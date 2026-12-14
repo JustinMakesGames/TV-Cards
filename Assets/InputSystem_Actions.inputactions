@@ -485,17 +485,6 @@
                 },
                 {
                     "name": "",
-                    "id": "eede675e-64ef-41bc-b6f0-67eb9edae1de",
-                    "path": "<Keyboard>/escape",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "Back",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "ae1992bc-187d-4f0f-a716-abf9f8ed184a",
                     "path": "<Keyboard>/backspace",
                     "interactions": "",

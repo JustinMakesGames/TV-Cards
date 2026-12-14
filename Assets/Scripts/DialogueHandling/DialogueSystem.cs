@@ -26,15 +26,26 @@ public class DialogueSystem : MonoBehaviour
 
     public IEnumerator HandleSingularDialogue(string dialogue)
     {
+        yield return HandleSingularDialogue(dialogue, CharacterSelectionApplier.HostCharacter);
+    }
+
+    public IEnumerator HandleSingularDialogue(string dialogue, Players player)
+    {
         dialogueGameObject?.SetActive(true);
-        yield return StartCoroutine(HandleDialogueLine(dialogue));
+        yield return StartCoroutine(HandleDialogueLine(dialogue, player));
         dialogueGameObject?.SetActive(false);
     }
+
     private IEnumerator HandleDialogueLine(string dialogue)
+    {
+        yield return HandleDialogueLine(dialogue, CharacterSelectionApplier.HostCharacter);
+    }
+
+    private IEnumerator HandleDialogueLine(string dialogue, Players player)
     {
         _canContinueDialogue = false;
         yield return StartCoroutine(ShowDialogue(dialogue));
-        PlayerHolder.SetPlayerDialogueOption(CharacterSelectionApplier.HostCharacter);
+        PlayerHolder.SetPlayerDialogueOption(player);
 
         while (!_canContinueDialogue)
         {

@@ -22,7 +22,7 @@ public class PlayerTurnHandling : MonoBehaviour
         PlayerChooseCard(null);
     }
 
-    private void PlayerChooseCard(GameObject startOption)
+    public void PlayerChooseCard(GameObject startOption)
     {
         if (TryGetComponent(out PlayerCardPickSystem cardPickSystem))
         {
@@ -75,14 +75,7 @@ public class PlayerTurnHandling : MonoBehaviour
 
         foreach (GameObject option in ListOfChildren.ReturnListOfChildren(optionsFolder))
         {
-            if (!option.activeSelf) continue;
-
-            // Don't offer a card folder (e.g. Event) when the player has no cards in it.
-            if (option.TryGetComponent(out OptionsCardHandler optionsCard)
-                && optionsCard.ReturnCardFolder() != null
-                && optionsCard.ReturnCardFolder().childCount == 0) continue;
-
-            available.Add(option);
+            if (option.activeSelf) available.Add(option);
         }
 
         return available;

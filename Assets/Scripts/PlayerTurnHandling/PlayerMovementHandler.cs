@@ -58,7 +58,7 @@ public class PlayerMovementHandler : MonoBehaviour
 
     private void HandleCPU()
     {
-        if (TryGetComponent(out PlayerOrCPUChecker playerOrCPUChecker) && playerOrCPUChecker.PlayerOrCPU() == PlayerOrCPU.CPU)
+        if (IsCPU())
         {
             if (!TryGetComponent(out CPUMovementHandler cpuMovementHandler))
             {
@@ -73,7 +73,7 @@ public class PlayerMovementHandler : MonoBehaviour
 
     public void MoveSelectionObject(InputAction.CallbackContext context)
     {
-        if (!context.performed || !_canMove) return;
+        if (!context.performed || !_canMove || IsCPU()) return;
 
         Vector2 direction = context.ReadValue<Vector2>();
 
@@ -84,8 +84,10 @@ public class PlayerMovementHandler : MonoBehaviour
     public void MoveDirection(Vector2 direction)
     {
 
-        Vector2Int roundedUpDirection = new Vector2Int(Mathf.CeilToInt(direction.x), Mathf.CeilToInt(direction.y));
-        Vector2Int newPosition = _playerPosition + roundedUpDirection;
+        Vector2Int gridDirection = ReturnGridDirection(direction);
+        if (gridDirection == Vector2Int.zero) return;
+
+        Vector2Int newPosition = _playerPosition + gridDirection;
 
         if (!IsValidPosition(newPosition)) return;
         SetSelectedObject(newPosition);
@@ -93,9 +95,23 @@ public class PlayerMovementHandler : MonoBehaviour
         SetNumber();
     }
 
+    private Vector2Int ReturnGridDirection(Vector2 direction)
+    {
+        if (direction == Vector2.zero) return Vector2Int.zero;
+
+        return Mathf.Abs(direction.x) >= Mathf.Abs(direction.y)
+            ? new Vector2Int(direction.x > 0 ? 1 : -1, 0)
+            : new Vector2Int(0, direction.y > 0 ? 1 : -1);
+    }
+
+    private bool IsCPU()
+    {
+        return TryGetComponent(out PlayerOrCPUChecker playerOrCPUChecker) && playerOrCPUChecker.PlayerOrCPU() == PlayerOrCPU.CPU;
+    }
+
     public void SelectSpaceInput(InputAction.CallbackContext context)
     {
-        if (!context.performed || !_canMove || _walkedTileNumber != 0) return;
+        if (!context.performed || !_canMove || IsCPU() || _walkedTileNumber != 0) return;
 
         SelectSpace();
     }

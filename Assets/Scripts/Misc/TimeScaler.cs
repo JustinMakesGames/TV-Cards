@@ -6,6 +6,6 @@ public class TimeScaler : MonoBehaviour
     [SerializeField] private float timeScale = 1;
     private void Update()
     {
-        Time.timeScale = timeScale;
+        if (!PauseMenu.IsPaused) Time.timeScale = timeScale;
     }
 }

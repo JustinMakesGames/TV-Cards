@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8490398941229172390}
   - component: {fileID: 7818765831117287780}
   - component: {fileID: 7181659950179516169}
+  - component: {fileID: 6592674453235515776}
   m_Layer: 5
   m_Name: PlayerCursor
   m_TagString: Untagged
@@ -75,6 +76,29 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!223 &6592674453235515776
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 393645983085304774}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 1000
+  m_TargetDisplay: 0
 --- !u!1 &1772115652918416213
 GameObject:
   m_ObjectHideFlags: 0
@@ -406,6 +430,7 @@ GameObject:
   - component: {fileID: 6786790877181845459}
   - component: {fileID: 6264048896845908786}
   - component: {fileID: 3067726678654121007}
+  - component: {fileID: 2641918517487860196}
   m_Layer: 5
   m_Name: PlayerScore
   m_TagString: Untagged
@@ -472,6 +497,29 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!223 &2641918517487860196
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2433665686753702900}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: -28
+  m_TargetDisplay: 0
 --- !u!1 &2530143910695971580
 GameObject:
   m_ObjectHideFlags: 0
@@ -930,6 +978,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCardPickSystem
   cursor: {fileID: 393645983085304774}
   cursorSortingOrder: 1000
+  playerCanvas: {fileID: 6021616085863763979}
+  pickingSortingOrder: -20
 --- !u!114 &9114930642403566242
 MonoBehaviour:
   m_ObjectHideFlags: 0
