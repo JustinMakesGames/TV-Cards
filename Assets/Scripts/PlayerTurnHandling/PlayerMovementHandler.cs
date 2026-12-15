@@ -9,7 +9,11 @@ public class PlayerMovementHandler : MonoBehaviour
 {
 
     [SerializeField] private GameObject selectionObject;
-    [SerializeField] private float playerMovementSpeed;
+    [SerializeField] private float hopDuration = 0.28f;
+    [SerializeField] private float hopHeight = 0.5f;
+    [SerializeField] private float hopStretch = 0.15f;
+    [SerializeField] private float landSquash = 0.2f;
+    [SerializeField] private float landDuration = 0.08f;
     [SerializeField] private GameObject movementCardFolder;
 
     private GameObject _currentSelectionObject;
@@ -240,13 +244,8 @@ public class PlayerMovementHandler : MonoBehaviour
     }
     private IEnumerator MoveToPosition(GameObject tile, Vector3 position)
     {
-        while (Vector3.Distance(_playerObject.position, position) > 0.01f)
-        {
-            _playerObject.position = Vector3.MoveTowards(_playerObject.position, position, playerMovementSpeed * Time.deltaTime);
-            yield return null;
-        }
-
-        _playerObject.position = position;
+        yield return BoardHop.Hop(_playerObject, position, hopDuration, hopHeight, hopStretch);
+        yield return BoardHop.Squash(_playerObject, landDuration, landSquash);
     }
 
     private void GetWalkedTileCollectible(GameObject tile)

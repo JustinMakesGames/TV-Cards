@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1730774301317682522}
   - component: {fileID: 5650400783055019089}
+  - component: {fileID: 2871226602983924795}
   m_Layer: 0
   m_Name: 3DEventCard
   m_TagString: Untagged
@@ -48,6 +49,22 @@ MonoBehaviour:
   possibleEventCards:
   - {fileID: 3544121403237413989, guid: 2eb22c03013046e4c8ede4cb2adc4e92, type: 3}
   - {fileID: 3544121403237413989, guid: 99a5e29b184239f4594e81f482404a7e, type: 3}
+--- !u!114 &2871226602983924795
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 545398806731031414}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ec531800ee5b334b8839b7566ce7ccd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IdleFloat
+  rotationSpeed: 45
+  bobHeight: 0.08
+  bobSpeed: 1.5
+  randomStart: 1
 --- !u!1 &1182239412938543082
 GameObject:
   m_ObjectHideFlags: 0

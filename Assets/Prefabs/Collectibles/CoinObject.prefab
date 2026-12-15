@@ -124,6 +124,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2809573017403678612}
   - component: {fileID: 1456126104467026034}
+  - component: {fileID: 5828178035158418622}
   m_Layer: 0
   m_Name: CoinObject
   m_TagString: Untagged
@@ -159,3 +160,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 58c172eb17df6c84095428359da9eadf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CoinHandler
+--- !u!114 &5828178035158418622
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8445650155421140298}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ec531800ee5b334b8839b7566ce7ccd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IdleFloat
+  rotationSpeed: 45
+  bobHeight: 0.08
+  bobSpeed: 1.5
+  randomStart: 1

@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6130095518694832160}
   - component: {fileID: 177687758138990181}
+  - component: {fileID: 2540330601997211181}
   m_Layer: 0
   m_Name: HeartPiece
   m_TagString: Untagged
@@ -45,6 +46,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e2f4db90696b4ed4b8a9803d5c454d33, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeartHandler
+--- !u!114 &2540330601997211181
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6776878348951284645}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ec531800ee5b334b8839b7566ce7ccd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IdleFloat
+  rotationSpeed: 45
+  bobHeight: 0.08
+  bobSpeed: 1.5
+  randomStart: 1
 --- !u!1 &8918074926311447291
 GameObject:
   m_ObjectHideFlags: 0

@@ -35,6 +35,9 @@ public class GameManager : MonoBehaviour
     [Tooltip("Tops up coins and hearts on the board after every minigame. Found automatically if left empty.")]
     [SerializeField] private SpawnRandomCollectiblesOnGrid collectibleSpawner;
 
+    private readonly List<string> _unplayedMinigames = new List<string>();
+    private string _lastMinigame;
+
     private int _currentPlayer = -1;
     private int _currentTurn = 1;
     private bool _gameOver;
@@ -120,7 +123,6 @@ public class GameManager : MonoBehaviour
             for (int j = 0; j < 5; j++)
             {
                 randomMovementCardEvent?.Invoke(players[i]);
-                randomAttackCardEvent?.Invoke(players[i]);
             }
         }
     }
@@ -263,7 +265,7 @@ public class GameManager : MonoBehaviour
     private IEnumerator PlayMinigame()
     {
         string sceneName = string.IsNullOrEmpty(testMinigameScene)
-            ? minigameScenes[Random.Range(0, minigameScenes.Length)]
+            ? ChooseNextMinigame()
             : testMinigameScene;
         Scene mainScene = SceneManager.GetActiveScene();
         Transform[] mainPlayerHolder = PlayerHolder.ReturnPlayers();
@@ -306,6 +308,20 @@ public class GameManager : MonoBehaviour
         SpawnNewCollectibles();
     }
 
+    private string ChooseNextMinigame()
+    {
+        if (_unplayedMinigames.Count == 0) _unplayedMinigames.AddRange(minigameScenes);
+
+        List<string> options = _unplayedMinigames.FindAll(scene => scene != _lastMinigame);
+        if (options.Count == 0) options = _unplayedMinigames;
+
+        string sceneName = options[Random.Range(0, options.Count)];
+        _unplayedMinigames.Remove(sceneName);
+
+        _lastMinigame = sceneName;
+        return sceneName;
+    }
+
     private void SpawnNewCollectibles()
     {
         if (collectibleSpawner == null)
@@ -344,27 +360,31 @@ public class GameManager : MonoBehaviour
     {
         yield return new WaitForSeconds(1);
 
-        string[] placementNames = { "first", "second", "third", "fourth" };
-
-        yield return DialogueSystem.Instance.HandleSingularDialogue("Minigame results!");
+        List<ResultsEntry> entries = new List<ResultsEntry>();
 
         foreach (MinigameResult result in results)
         {
             int coins = result.placement - 1 < coinsPerPlacement.Length ? coinsPerPlacement[result.placement - 1] : 0;
-            string placementName = result.placement - 1 < placementNames.Length ? placementNames[result.placement - 1] : $"#{result.placement}";
 
             Transform player = players.Find(p => p.name == result.playerName);
             if (player != null && player.TryGetComponent(out PlayerData playerData))
             {
-                playerData.ChangeCoinAmount(coins);
+                entries.Add(new ResultsEntry(playerData, result.placement, coins));
             }
             else
             {
                 Debug.LogWarning($"No main game player found named {result.playerName}.");
             }
-
-            yield return DialogueSystem.Instance.HandleSingularDialogue($"{result.playerName} finished {placementName} and gets {coins} coins!");
         }
+
+        if (ResultsScreen.Instance)
+        {
+            yield return ResultsScreen.Instance.Show(entries);
+            yield break;
+        }
+
+        Debug.LogWarning("No ResultsScreen found in the scene, so the coins were given without showing the results.");
+        foreach (ResultsEntry entry in entries) entry.playerData.ChangeCoinAmount(entry.coins);
     }
 
 
