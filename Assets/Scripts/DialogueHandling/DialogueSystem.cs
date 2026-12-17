@@ -13,6 +13,8 @@ public class DialogueSystem : MonoBehaviour
     [SerializeField] private GameObject dialogueGameObject;
     [SerializeField] private TMP_Text dialogueText;
     [SerializeField] private GameObject optionsTab;
+    [SerializeField] private GameObject pictureFrame;
+    [SerializeField] private Image pictureImage;
 
     private DialogueBox _currentDialogueBox;
     private bool _canContinueDialogue;
@@ -31,6 +33,7 @@ public class DialogueSystem : MonoBehaviour
 
     public IEnumerator HandleSingularDialogue(string dialogue, Players player)
     {
+        ShowPicture(null);
         dialogueGameObject?.SetActive(true);
         yield return StartCoroutine(HandleDialogueLine(dialogue, player));
         dialogueGameObject?.SetActive(false);
@@ -62,8 +65,10 @@ public class DialogueSystem : MonoBehaviour
         dialogueGameObject?.SetActive(true);
         for (int i = 0; i < _currentDialogueBox.dialogueLines.Length; i++)
         {
+            ShowPicture(ReturnLinePicture(_currentDialogueBox, i));
             yield return StartCoroutine(HandleDialogueLine(_currentDialogueBox.dialogueLines[i]));
         }
+        ShowPicture(null);
 
         if (_currentDialogueBox.hasChoice)
         {
@@ -87,6 +92,7 @@ public class DialogueSystem : MonoBehaviour
         dialogueGameObject?.SetActive(true);
         for (int i = 0; i < _currentDialogueBox.dialogueLines.Length; i++)
         {
+            ShowPicture(ReturnLinePicture(_currentDialogueBox, i));
             _canContinueDialogue = false;
             yield return StartCoroutine(ShowDialogue(_currentDialogueBox.dialogueLines[i]));
             PlayerHolder.SetPlayerDialogueOption(player);
@@ -97,6 +103,7 @@ public class DialogueSystem : MonoBehaviour
             }
 
         }
+        ShowPicture(null);
 
         if (_currentDialogueBox.hasChoice)
         {
@@ -136,6 +143,18 @@ public class DialogueSystem : MonoBehaviour
         _currentDialogueBox.secondOption?.Invoke(true);
         optionsTab?.SetActive(false);
     }
+    private Sprite ReturnLinePicture(DialogueBox dialogueBox, int line)
+    {
+        if (dialogueBox.linePictures == null || line >= dialogueBox.linePictures.Length) return null;
+        return dialogueBox.linePictures[line];
+    }
+
+    private void ShowPicture(Sprite picture)
+    {
+        if (pictureImage) pictureImage.sprite = picture;
+        if (pictureFrame) pictureFrame.SetActive(picture != null);
+    }
+
     public void ContinueDialogue()
     {
         _canContinueDialogue = true;

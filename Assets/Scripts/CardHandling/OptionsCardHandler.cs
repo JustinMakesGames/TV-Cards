@@ -8,7 +8,6 @@ public class OptionsCardHandler : BasicCardHandler, ICardHandler
 {
 
     [SerializeField] private Transform cardFolder;
-    [SerializeField] private string noCardsMessage = "You have no cards of this type. Please select something else.";
 
     public Transform ReturnCardFolder()
     {
@@ -21,7 +20,7 @@ public class OptionsCardHandler : BasicCardHandler, ICardHandler
 
         if (cardFolder == null || cardFolder.childCount == 0)
         {
-            StartCoroutine(ShowNoCardsMessage(player));
+            ShowNoCards(player);
             return;
         }
 
@@ -44,19 +43,19 @@ public class OptionsCardHandler : BasicCardHandler, ICardHandler
         
     }
 
-    private IEnumerator ShowNoCardsMessage(Transform player)
+    private void ShowNoCards(Transform player)
     {
+        if (!player.TryGetComponent(out PlayerTurnHandling turnHandling)) return;
+
         bool isCPU = player.TryGetComponent(out PlayerOrCPUChecker checker) && checker.PlayerOrCPU() == PlayerOrCPU.CPU;
 
-        if (!isCPU && DialogueSystem.Instance && Enum.TryParse(player.name, out Players playerKind))
-        {
-            yield return DialogueSystem.Instance.HandleSingularDialogue(noCardsMessage, playerKind);
-        }
-
-        if (player.TryGetComponent(out PlayerTurnHandling turnHandling))
+        if (isCPU || cardFolder == null)
         {
             turnHandling.PlayerChooseCard(gameObject);
+            return;
         }
+
+        turnHandling.ShowNoCards(cardFolder);
     }
 
     

@@ -11,9 +11,12 @@ public class CPUMemoryHandler : MonoBehaviour
     [SerializeField] private float minimumThinkTime = 0.25f;
     [SerializeField] private float maximumThinkTime = 0.6f;
     [SerializeField] private float chosenCardHoverTime = 0.6f;
+    [SerializeField] private float stuckTime = 3f;
 
     private readonly Queue<bool> _schedule = new Queue<bool>();
     private PlayerUISelectionHandler _selectionHandler;
+    private bool _choosing;
+    private float _lastProgressTime;
 
     private void Awake()
     {
@@ -23,6 +26,8 @@ public class CPUMemoryHandler : MonoBehaviour
     public void StartChoosing(FruitObject fruitToFind)
     {
         StopAllCoroutines();
+        _choosing = true;
+        _lastProgressTime = Time.time;
         StartCoroutine(ChooseRoutine(fruitToFind));
     }
 
@@ -70,12 +75,31 @@ public class CPUMemoryHandler : MonoBehaviour
         while (_selectionHandler.CanSelect)
         {
             GameObject[,] options = _selectionHandler.PossibleGameObjects;
-            if (options == null) yield break;
+            if (options == null)
+            {
+                yield return null;
+                continue;
+            }
 
-            if (target == null || !IsStillAvailable(options, target.Value))
+            if (target == null)
             {
                 target = PickTarget(options, fruitToFind, wantsCorrect);
-                if (target == null) yield break;
+                if (target == null)
+                {
+                    yield return null;
+                    continue;
+                }
+                _lastProgressTime = Time.time;
+            }
+            else if (!IsStillAvailable(options, target.Value))
+            {
+                target = PickRandomAvailable(options);
+                if (target == null)
+                {
+                    yield return null;
+                    continue;
+                }
+                _lastProgressTime = Time.time;
             }
 
             Vector2Int current = _selectionHandler.Coordinates;
@@ -87,30 +111,76 @@ public class CPUMemoryHandler : MonoBehaviour
                 if (_selectionHandler.Coordinates == target.Value && IsStillAvailable(_selectionHandler.PossibleGameObjects, target.Value))
                 {
                     _selectionHandler.Press();
-                    yield break;
+                    if (_selectionHandler.CanSelect) target = PickRandomAvailable(_selectionHandler.PossibleGameObjects);
                 }
 
                 continue;
             }
 
             yield return new WaitForSeconds(GetRandomThinkTime());
+            int distanceBefore = Distance(_selectionHandler.Coordinates, target.Value);
             StepTowards(target.Value);
+            if (Distance(_selectionHandler.Coordinates, target.Value) < distanceBefore) _lastProgressTime = Time.time;
         }
+    }
+
+    private void Update()
+    {
+        if (!_choosing) return;
+
+        if (!_selectionHandler.CanSelect)
+        {
+            _choosing = false;
+            return;
+        }
+
+        if (Time.time - _lastProgressTime < stuckTime) return;
+
+        _lastProgressTime = Time.time;
+        Vector2Int? fallback = PickRandomAvailable(_selectionHandler.PossibleGameObjects);
+        if (fallback == null) return;
+
+        StopAllCoroutines();
+        _selectionHandler.SelectCoordinates(fallback.Value);
+        _selectionHandler.Press();
+    }
+
+    private Vector2Int? PickRandomAvailable(GameObject[,] options)
+    {
+        if (options == null) return null;
+
+        List<Vector2Int> available = new List<Vector2Int>();
+        for (int y = 0; y < options.GetLength(1); y++)
+        {
+            for (int x = 0; x < options.GetLength(0); x++)
+            {
+                if (options[x, y] != null) available.Add(new Vector2Int(x, y));
+            }
+        }
+
+        return available.Count > 0 ? available[Random.Range(0, available.Count)] : null;
     }
 
     private void StepTowards(Vector2Int target)
     {
         Vector2Int before = _selectionHandler.Coordinates;
         Vector2Int difference = target - before;
+        GameObject[,] options = _selectionHandler.PossibleGameObjects;
 
-        if (difference.x != 0)
-            _selectionHandler.Move(new Vector2Int((int)Mathf.Sign(difference.x), 0));
+        Vector2Int horizontalStep = before + new Vector2Int((int)Mathf.Sign(difference.x), 0);
+        Vector2Int verticalStep = before + new Vector2Int(0, (int)Mathf.Sign(difference.y));
 
-        if (_selectionHandler.Coordinates == before && difference.y != 0)
-            _selectionHandler.Move(new Vector2Int(0, (int)Mathf.Sign(difference.y)));
-
-        if (_selectionHandler.Coordinates == before)
+        if (difference.x != 0 && IsStillAvailable(options, horizontalStep))
+            _selectionHandler.SelectCoordinates(horizontalStep);
+        else if (difference.y != 0 && IsStillAvailable(options, verticalStep))
+            _selectionHandler.SelectCoordinates(verticalStep);
+        else
             _selectionHandler.SelectCoordinates(target);
+    }
+
+    private int Distance(Vector2Int a, Vector2Int b)
+    {
+        return Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y);
     }
 
     private Vector2Int? PickTarget(GameObject[,] options, FruitObject fruitToFind, bool wantsCorrect)
@@ -141,6 +211,7 @@ public class CPUMemoryHandler : MonoBehaviour
     private bool IsStillAvailable(GameObject[,] options, Vector2Int position)
     {
         return options != null
+            && position.x >= 0 && position.y >= 0
             && position.x < options.GetLength(0) && position.y < options.GetLength(1)
             && options[position.x, position.y] != null;
     }

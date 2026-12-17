@@ -128,7 +128,10 @@ public class PlayerUISelectionHandler : MonoBehaviour
 
     public void Press()
     {
-        if (!_canSelect || _selectedObject == null) return;
+        if (!_canSelect || possibleSelectedGameObjects == null || !IsInBounds(_coordinates)) return;
+
+        _selectedObject = possibleSelectedGameObjects[_coordinates.x, _coordinates.y];
+        if (_selectedObject == null) return;
 
         if (_selectedObject.TryGetComponent(out ICardHandler cardHandler))
         {

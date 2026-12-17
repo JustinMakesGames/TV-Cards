@@ -15,6 +15,7 @@ public class DialogueBox
 {
     public string characterName;
     public string[] dialogueLines;
+    public Sprite[] linePictures;
     public bool hasChoice;
     public BoolEvent firstOption;
     public BoolEvent secondOption;

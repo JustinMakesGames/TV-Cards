@@ -50,14 +50,23 @@ public class AttackCardHandler : BasicCardHandler, ICardHandler
     {
         base.OnPressed(player);
         
+        Transform folder = transform.parent;
+
         if (player.TryGetComponent(out PlayerAttackHandler attackHandler))
         {
             attackHandler.StartAttack(_tilesInRange, range, damage);
         }
 
-        transform.parent.gameObject?.SetActive(false);
+        if (player.TryGetComponent(out PlayerData playerData))
+        {
+            playerData.RemoveAttackCard(this);
+            playerData.RemoveBasicCard(this);
+        }
 
-        
+        transform.SetParent(null);
+        Destroy(gameObject);
+
+        if (folder) folder.gameObject.SetActive(false);
     }
 
     private void ShowRange()

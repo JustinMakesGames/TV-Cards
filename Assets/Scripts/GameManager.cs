@@ -199,6 +199,12 @@ public class GameManager : MonoBehaviour
 
     private IEnumerator AnnounceTurn()
     {
+        if (TurnAnnouncement.Instance)
+        {
+            yield return TurnAnnouncement.Instance.Show(_currentTurn, maxTurns);
+            yield break;
+        }
+
         string message = _currentTurn >= maxTurns
             ? $"Final turn! Turn {_currentTurn} of {maxTurns}."
             : $"Turn {_currentTurn} of {maxTurns}!";
