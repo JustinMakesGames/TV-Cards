@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/Scenes/MainScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
+    path: Assets/Scenes/Memory.unity
+    guid: 57ab34786547f8f43be734603ef05a82
+  - enabled: 0
     path: Assets/Scenes/MemoryMinigameScene.unity
     guid: 6d30d7918732a334e8e7dd1f680aae81
   - enabled: 1
