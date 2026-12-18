@@ -1,0 +1,13 @@
+beer|Bear|6|6
+minotaurus|Minotaur|5|5
+nimf|Nymph|5|7
+golem|Golem|4|7
+griffioen|Griffin|3|5
+havik|Hawk|7|5
+hades|Hades|4|7
+spectator|Spectator|3|5
+zeus|Zeus|9|9,6
+poseidon|Poseidon|1|
+prisoner|Prisoner|4|5
+treant|Treant|5|5,5
+slinger|Sling User|5|9
